@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>今夜の星空ドライブ計画</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- BASE STYLES --- */
+        :root {
+            --bg: #050505;
+            --card: #141414;
+            --text: #ffffff;
+            --sub: #999999;
+            --border: #262626;
+            --accent-blue: #3b82f6;
+            --accent-purple: #a855f7;
+            --accent-orange: #f97316;
+            --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Noto Sans JP', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto; 
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* コンテンツ幅の制限（PCで見やすく） */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* --- HEADER (Sticky) --- */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(5, 5, 5, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .header-inner {
+            padding: 20px 24px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .h-sub { font-size: 10px; font-weight: 700; color: var(--accent-blue); letter-spacing: 1px; margin-bottom: 4px; }
+        .h-main { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+        .h-time { font-family: 'Inter', sans-serif; font-weight: 400; color: #ccc; font-size: 12px; margin-top: 4px;}
+
+        /* --- MAIN CONTENT --- */
+        main {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding-bottom: 100px;
+        }
+
+        /* --- CARD --- */
+        .card {
+            background-color: var(--card);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: background-color 0.3s, border-color 0.3s;
+            position: relative;
+        }
+        
+        .card.active {
+            background-color: #1a1a1a;
+            border-color: #555;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); 
+        }
+
+        /* Card Preview */
+        .preview {
+            padding: 24px;
+            cursor: pointer;
+        }
+
+        .tags { display: flex; gap: 8px; margin-bottom: 14px; }
+        .tag { 
+            font-size: 10px; font-weight: 700; padding: 5px 10px; border-radius: 6px; 
+            background: rgba(255,255,255,0.08); color: #ccc;
+        }
+        .card.blue .tag.main { color: #60a5fa; background: rgba(37, 99, 235, 0.15); }
+        .card.purple .tag.main { color: #c084fc; background: rgba(147, 51, 234, 0.15); }
+        .card.orange .tag.main { color: #fdba74; background: rgba(249, 115, 22, 0.15); }
+
+        .title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .title { font-size: 18px; font-weight: 700; }
+        .chevron { 
+            width: 24px; height: 24px; 
+            background: rgba(255,255,255,0.05); border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center;
+            font-size: 10px; color: #666; transition: transform 0.3s; 
+        }
+        .card.active .chevron { transform: rotate(180deg); background: #333; color: #fff; }
+        
+        .desc { font-size: 13px; color: var(--sub); line-height: 1.5; }
+
+        /* --- DETAILS --- */
+        .details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s var(--ease), opacity 0.5s;
+            opacity: 0;
+        }
+        .card.active .details { max-height: 3000px; opacity: 1; }
+
+        .content { padding: 0 24px 24px; border-top: 1px solid #262626; padding-top: 10px; }
+
+        /* Info Blocks */
+        .block { margin-top: 28px; }
+        .block-label { 
+            font-size: 11px; font-weight: 700; color: var(--sub); 
+            margin-bottom: 12px; display: flex; align-items: center; gap: 6px;
+            border-bottom: 1px solid #222; padding-bottom: 4px; width: fit-content;
+        }
+        .block-text { font-size: 14px; line-height: 1.8; color: #eee; }
+        
+        .highlight { color: #fff; font-weight: 600; background: rgba(255,255,255,0.1); padding: 0 4px; border-radius: 4px; }
+        .warn { color: #fca5a5; font-weight: 600; }
+
+        /* List Style */
+        .info-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .info-list li {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #ddd;
+            position: relative;
+            padding-left: 14px;
+        }
+        .info-list li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #555;
+        }
+
+        /* Route Timeline */
+        .route-steps {
+            font-size: 13px;
+            color: #ccc;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            margin-bottom: 10px;
+        }
+        .step-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 0 8px 14px; border-left: 2px solid #333; position: relative;
+        }
+        .step-row::before {
+            content: ''; position: absolute; left: -5px; width: 8px; height: 8px;
+            border-radius: 50%; background: #333;
+        }
+        .step-row.start::before { background: #fff; }
+        .step-row.goal::before { background: var(--accent-blue); width: 10px; height: 10px; left: -6px; }
+        .card.purple .step-row.goal::before { background: var(--accent-purple); }
+        .card.orange .step-row.goal::before { background: var(--accent-orange); }
+        .step-name { font-weight: 400; }
+        .step-time { font-family: 'Inter', monospace; font-size: 12px; color: var(--sub); font-weight: 600; }
+
+        /* Address Box */
+        .address-box {
+            background: #000;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'Inter', monospace;
+            font-size: 13px;
+            color: #ccc;
+            border: 1px solid #333;
+            margin-top: 8px;
+            user-select: text;
+        }
+
+        /* Nav Button */
+        .nav-btn {
+            margin-top: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 54px;
+            border-radius: 12px;
+            background: #fff;
+            color: #000;
+            font-weight: 700;
+            font-size: 14px;
+            text-decoration: none;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .nav-btn:active { transform: scale(0.98); opacity: 0.9; }
+        
+        .card.blue .nav-btn { background: var(--accent-blue); color: #fff; }
+        .card.purple .nav-btn { background: var(--accent-purple); color: #fff; }
+        .card.orange .nav-btn { background: #333; color: #fff; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-inner">
+            <div class="h-sub">今夜のミッション</div>
+            <div class="h-main">星空ドライブ完全ガイド</div>
+            <div class="h-time">22:00出発 → 01:00帰宅 (3時間枠)</div>
+        </div>
+    </header>
+
+    <div class="container">
+        <main>
+            <!-- CARD 1: JOGASHIMA -->
+            <div class="card blue" onclick="toggle(this)">
+                <div class="preview">
+                    <div class="tags">
+                        <span class="tag main">★ 星重視ならここ</span>
+                        <span class="tag">片道65分</span>
+                    </div>
+                    <div class="title-row">
+                        <div class="title">城ヶ島公園エリア</div>
+                        <div class="chevron">▼</div>
+                    </div>
+                    <div class="desc">南側の海が真っ暗。東京近郊とは思えない「天の川」も狙えるガチスポット。</div>
+                </div>
+
+                <div class="details">
+                    <div class="content">
+                        
+                        <!-- ROUTE -->
+                        <div class="block">
+                            <div class="block-label">🚗 通過予定時刻 (22:00発)</div>
+                            <div class="route-steps">
+                                <div class="step-row start"><span class="step-name">センター南 発</span><span class="step-time">22:00</span></div>
+                                <div class="step-row"><span class="step-name">都筑IC (第三京浜)</span><span class="step-time">22:05</span></div>
+                                <div class="step-row"><span class="step-name">衣笠IC (横横)</span><span class="step-time">22:45</span></div>
+                                <div class="step-row goal"><span class="step-name">城ヶ島 第4P着</span><span class="step-time">23:05</span></div>
+                            </div>
+                        </div>
+
+                        <!-- PARKING -->
+                        <div class="block">
+                            <div class="block-label">🅿️ 駐車場と動線 (重要)</div>
+                            <ul class="info-list">
+                                <li><strong>第4駐車場 (24h)</strong> を使います。第1・2は閉まっています。</li>
+                                <li>車を停めたら、<strong>徒歩10〜15分 (約1km)</strong> 歩いて公園へ。ゆるい登り坂です。</li>
+                                <li>公園内に入り、南〜東側（海方向）が開けている芝生広場や展望台がベストポジション。</li>
+                            </ul>
+                        </div>
+
+                        <!-- VIEW -->
+                        <div class="block">
+                            <div class="block-label">🌌 星の見え方・雰囲気</div>
+                            <div class="block-text">
+                                北側（横浜方向）は明るいですが、南〜東側（海方向）は<span class="highlight">肉眼で天の川がわかるレベル</span>で暗いです。<br>
+                                公園内は広く、星撮り勢やカップルが点在する程度。波の音だけが聞こえる没入感があります。
+                            </div>
+                        </div>
+
+                        <!-- CAUTION -->
+                        <div class="block">
+                            <div class="block-label">⚠️ 注意点</div>
+                            <ul class="info-list">
+                                <li><span class="warn">真っ暗です:</span> 駐車場から公園まで街灯がほぼありません。懐中電灯かスマホライト必須。</li>
+                                <li><span class="warn">足元:</span> 岩場へ降りる道は危険なので、初回は芝生広場や展望台周辺で見るのが安全。</li>
+                                <li><span class="warn">寒さ:</span> 海風が強く、体感温度は低め。防寒必須。</li>
+                            </ul>
+                        </div>
+
+                        <!-- ADDRESS -->
+                        <div class="block">
+                            <div class="block-label">📍 ナビ設定</div>
+                            <div class="address-box">
+                                神奈川県三浦市三崎町城ヶ島<br>城ヶ島公園 第4駐車場
+                            </div>
+                        </div>
+
+                        <a href="https://www.google.com/maps/search/?api=1&query=城ヶ島公園第4駐車場" target="_blank" class="nav-btn" onclick="event.stopPropagation()">
+                            Googleマップでナビ開始
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 2: SHONAN -->
+            <div class="card purple" onclick="toggle(this)">
+                <div class="preview">
+                    <div class="tags">
+                        <span class="tag main">★ バランス型</span>
+                        <span class="tag">片道50分</span>
+                    </div>
+                    <div class="title-row">
+                        <div class="title">湘南国際村</div>
+                        <div class="chevron">▼</div>
+                    </div>
+                    <div class="desc">運転が楽で滞在時間も長い。星と夜景をセットで楽しむデート・ドライブ向き。</div>
+                </div>
+
+                <div class="details">
+                    <div class="content">
+                        
+                        <!-- ROUTE -->
+                        <div class="block">
+                            <div class="block-label">🚗 通過予定時刻 (22:00発)</div>
+                            <div class="route-steps">
+                                <div class="step-row start"><span class="step-name">センター南 発</span><span class="step-time">22:00</span></div>
+                                <div class="step-row"><span class="step-name">都筑IC (第三京浜)</span><span class="step-time">22:05</span></div>
+                                <div class="step-row"><span class="step-name">逗子IC (横横)</span><span class="step-time">22:35</span></div>
+                                <div class="step-row goal"><span class="step-name">展望台下P 着</span><span class="step-time">22:50</span></div>
+                            </div>
+                        </div>
+
+                        <!-- PARKING -->
+                        <div class="block">
+                            <div class="block-label">🅿️ 駐車場と動線 (重要)</div>
+                            <ul class="info-list">
+                                <li>カーナビは<strong>「湘南国際村 第3駐車場」</strong>や「グリーンパーク」付近を指定。</li>
+                                <li>一部区画は夜間閉鎖されますが、第3駐車場など<strong>24時間開放されている区画</strong>があります。</li>
+                                <li>車を降りてすぐ展望台や芝生エリア。歩く距離は短いです。</li>
+                            </ul>
+                        </div>
+
+                        <!-- VIEW -->
+                        <div class="block">
+                            <div class="block-label">🌌 星の見え方・雰囲気</div>
+                            <div class="block-text">
+                                「真っ暗な山」ではなく、<span class="highlight">眼下の夜景＋頭上の星</span>を楽しむスポット。<br>
+                                横浜市内より星は明らかに増えます。整備された綺麗な場所なので、治安的な不安も少なく安心感があります。
+                            </div>
+                        </div>
+
+                        <!-- CAUTION -->
+                        <div class="block">
+                            <div class="block-label">⚠️ メリット・注意点</div>
+                            <ul class="info-list">
+                                <li><span class="highlight">運転が楽:</span> ほぼ高速と幹線道路だけで着きます。峠道はありません。</li>
+                                <li><span class="highlight">時間余裕:</span> 往復1時間40分程度。現地で1時間以上ゆっくりできます。</li>
+                                <li><span class="warn">光害:</span> 城ヶ島に比べると空は明るめです。</li>
+                            </ul>
+                        </div>
+
+                        <!-- ADDRESS -->
+                        <div class="block">
+                            <div class="block-label">📍 ナビ設定</div>
+                            <div class="address-box">
+                                神奈川県横須賀市湘南国際村1-7<br>（湘南国際村センター付近）
+                            </div>
+                        </div>
+
+                        <a href="https://www.google.com/maps/search/?api=1&query=湘南国際村センター+駐車場" target="_blank" class="nav-btn" onclick="event.stopPropagation()">
+                            Googleマップでナビ開始
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 3: YABITSU -->
+            <div class="card orange" onclick="toggle(this)">
+                <div class="preview">
+                    <div class="tags">
+                        <span class="tag main">⚠ 上級者向け</span>
+                        <span class="tag">片道75分</span>
+                    </div>
+                    <div class="title-row">
+                        <div class="title">菜の花台 (ヤビツ)</div>
+                        <div class="chevron">▼</div>
+                    </div>
+                    <div class="desc">空の暗さは本物だが、峠道のリスクあり。時間がタイトなため今夜は要注意。</div>
+                </div>
+
+                <div class="details">
+                    <div class="content">
+                        
+                        <!-- ROUTE -->
+                        <div class="block">
+                            <div class="block-label">🚗 通過予定時刻 (22:00発)</div>
+                            <div class="route-steps">
+                                <div class="step-row start"><span class="step-name">センター南 発</span><span class="step-time">22:00</span></div>
+                                <div class="step-row"><span class="step-name">横浜青葉IC (東名)</span><span class="step-time">22:10</span></div>
+                                <div class="step-row"><span class="step-name">秦野中井IC (東名)</span><span class="step-time">22:40</span></div>
+                                <div class="step-row goal"><span class="step-name">菜の花台 着</span><span class="step-time">23:15</span></div>
+                            </div>
+                        </div>
+
+                        <!-- PARKING -->
+                        <div class="block">
+                            <div class="block-label">⚠️ 道路環境 (最大のリスク)</div>
+                            <ul class="info-list">
+                                <li>秦野中井ICから約30分ですが、ラストの県道70号は<strong>街灯のない細い峠道</strong>です。</li>
+                                <li><span class="warn">鹿注意:</span> 野生動物の飛び出しが多く、夜間は神経を使います。</li>
+                                <li>駐車場は約10台。混んでいると停められないリスクもあります。</li>
+                            </ul>
+                        </div>
+
+                        <!-- VIEW -->
+                        <div class="block">
+                            <div class="block-label">🌌 星の見え方</div>
+                            <div class="block-text">
+                                標高が高く空気が澄んでいるため、冬場の透明度は抜群。秦野市街の夜景と星のコントラストは絶景です。<br>
+                                ただ、往復だけで約2時間半〜3時間かかるため、今夜の枠だと現地滞在は20分程度になります。
+                            </div>
+                        </div>
+
+                        <!-- ADDRESS -->
+                        <div class="block">
+                            <div class="block-label">📍 ナビ設定</div>
+                            <div class="address-box">
+                                神奈川県秦野市羽根1079-5<br>菜の花台展望台
+                            </div>
+                        </div>
+
+                        <a href="https://www.google.com/maps/search/?api=1&query=ヤビツ峠+菜の花台展望台" target="_blank" class="nav-btn" onclick="event.stopPropagation()">
+                            Googleマップでナビ開始
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function toggle(el) {
+            document.querySelectorAll('.card').forEach(c => {
+                if(c !== el) c.classList.remove('active');
+            });
+            
+            el.classList.toggle('active');
+
+            if(el.classList.contains('active')) {
+                setTimeout(() => {
+                    const offset = 85; // ヘッダーの高さ分
+                    const bodyRect = document.body.getBoundingClientRect().top;
+                    const elementRect = el.getBoundingClientRect().top;
+                    const elementPosition = elementRect - bodyRect;
+                    const offsetPosition = elementPosition - offset;
+
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: "smooth"
+                    });
+                }, 350);
+            }
+        }
+    </script>
+</body>
+</html>
